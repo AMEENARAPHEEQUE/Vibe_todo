@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Future Self Calendar</title>
+    <link rel="stylesheet" href="style.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <!-- Flatpickr CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
+</head>
+<body>
+    <header class="app-header">
+        <h1><i class="fas fa-calendar-alt"></i> Future Self Calendar</h1>
+        <div class="header-buttons">
+            <button id="sync-btn" onclick="syncCalendarAndTasks()"><i class="fas fa-sync"></i> Sync Calendar & Tasks</button>
+            <button id="calendar-icon-btn" title="Select Date"><i class="fas fa-calendar-alt"></i></button>
+            <button id="settings-btn"><i class="fas fa-cog"></i></button>
+        </div>
+    </header>
+
+    <main class="dashboard-container">
+        <aside class="sidebar">
+            <div class="user-profile">
+                <div class="avatar-container">
+                    <i class="fas fa-user-circle"></i>
+                </div>
+                <h3>Welcome, Future You!</h3>
+            </div>
+            <div class="ai-insights">
+                <h4><i class="fas fa-brain"></i> AI Insights</h4>
+                <p id="time-model-summary">Analyzing your weekly patterns...</p>
+                <div class="simulation-view">
+                    <h5>Time Balance</h5>
+                    <div class="balance-meter">
+                        <div class="meter-fill" id="balance-meter-fill" style="width: 65%;"></div>
+                    </div>
+                    <p>Current Stress Level: <span id="stress-level" class="normal">Normal</span></p>
+                    <p>Free Time: <span id="free-time">12 hours</span></p>
+                </div>
+                <div class="overcommitment-warning" id="warning-box" style="display: none;">
+                    <p><i class="fas fa-exclamation-triangle"></i> <strong>Overcommitment Detected!</strong></p>
+                    <p id="warning-message"></p>
+                </div>
+            </div>
+            <div class="connected-services">
+                <h4><i class="fas fa-plug"></i> Connected Services</h4>
+                <ul>
+                    <li><i class="fab fa-google"></i> Google Calendar</li>
+                    <li><i class="fas fa-list"></i> Todoist</li>
+                    <li><i class="fas fa-trello"></i> Trello</li>
+                </ul>
+                <button id="connect-service-btn" class="view-btn">+ Add Service</button>
+            </div>
+        </aside>
+        <section class="main-content">
+            <div class="calendar-controls">
+                <button id="prev-week" class="view-btn"><</button>
+                <span id="current-week-display"></span>
+                <button id="next-week" class="view-btn">></button>
+                <button id="week-view-btn" class="view-btn active">Week</button>
+                <button id="month-view-btn" class="view-btn">Month</button>
+            </div>
+            <div id="calendar-grid" class="calendar-grid"></div>
+
+            <!-- Selected Day Detail Section -->
+            <div id="selected-day-details" class="selected-day-details" style="margin-top: 20px; padding: 15px; background-color: #1e2e1e; border-radius: 12px; color: #a7f3d0;">
+                <h3>Details for <span id="selected-day-date">Select a day</span></h3>
+                <div id="selected-day-tasks">
+                    <h4>Tasks</h4>
+                    <ul id="selected-day-tasks-list"></ul>
+                </div>
+                <div id="selected-day-events" style="margin-top: 10px;">
+                    <h4>Events</h4>
+                    <ul id="selected-day-events-list"></ul>
+                </div>
+                <div id="selected-day-notes" style="margin-top: 10px;">
+                    <h4>Notes</h4>
+                    <p id="selected-day-notes-content">No notes available.</p>
+                </div>
+            </div>
+
+            <div class="weekly-todo-card">
+                <h3>To-Do List for the Week</h3>
+                <ul id="todo-list" class="weekly-todo-list"></ul>
+            </div>
+
+            <div class="simulation-results">
+                <h3><i class="fas fa-chart-line"></i> Future Self Simulation</h3>
+                <button id="add-event-btn" class="view-btn">+ Add Event</button>
+                <button id="remove-event-btn" class="view-btn">− Remove Event</button>
+                <button id="simulate-btn" class="view-btn">▶ Run Simulation</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Add Event Modal -->
+    <div id="add-event-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <form id="add-event-form">
+                <div class="form-group">
+                    <label for="event-title">Title</label>
+                    <input type="text" id="event-title" required />
+                </div>
+                <div class="form-group">
+                    <label for="event-date">Date</label>
+                    <input type="date" id="event-date" required />
+                </div>
+                <div class="form-group">
+                    <label for="event-start-time">Start Time</label>
+                    <input type="time" id="event-start-time" required />
+                </div>
+                <div class="form-group">
+                    <label for="event-end-time">End Time</label>
+                    <input type="time" id="event-end-time" required />
+                </div>
+                <div class="form-group">
+                    <label for="event-duration">Duration (minutes)</label>
+                    <select id="event-duration" required>
+                        <option value="15">15 minutes</option>
+                        <option value="30">30 minutes</option>
+                        <option value="45">45 minutes</option>
+                        <option value="60">1 hour</option>
+                        <option value="90">1.5 hours</option>
+                        <option value="120">2 hours</option>
+                        <option value="180">3 hours</option>
+                        <option value="240">4 hours</option>
+                        <option value="300">5 hours</option>
+                        <option value="360">6 hours</option>
+                        <option value="420">7 hours</option>
+                        <option value="480">8 hours</option>
+                        <option value="540">9 hours</option>
+                        <option value="600">10 hours</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="event-priority">Priority (1-15)</label>
+                    <input type="number" id="event-priority" min="1" max="15" required />
+                </div>
+                <div class="form-group">
+                    <label for="event-type">Event Type</label>
+                    <select id="event-type">
+                        <option value="work">Work</option>
+                        <option value="study">Study</option>
+                        <option value="personal">Personal</option>
+                        <option value="health">Health</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="event-flexibility">Flexibility</label>
+                    <select id="event-flexibility">
+                        <option value="fixed">Fixed (Cannot be moved)</option>
+                        <option value="flexible">Flexible (Can be rescheduled)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="event-completed" /> Completed
+                    </label>
+                </div>
+                <button type="submit" class="submit-btn">Add Event</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Flatpickr JS -->
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="script.js"></script>
+</body>
+</html>
